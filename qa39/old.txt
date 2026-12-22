@@ -1,0 +1,8 @@
+wait 650
+turn PRESET 5
+tap SEL
+turn SELECT 4
+turn K1 7
+tap SAVE
+expect store_writes 1
+flash_dump r39/previous.bin

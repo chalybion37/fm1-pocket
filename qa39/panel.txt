@@ -1,0 +1,77 @@
+wait 650
+tap PLAY
+turn PRESET 1
+tap SEL
+master 4096
+tap ENV
+turn K1 3
+expect voice 3
+expect subpage 0
+shot mix.png
+tap ENV
+expect subpage 1
+turn K3 35 1
+expect vrel 35
+wait 120
+shot envelope.png
+tap ENV
+expect subpage 0
+expect voice 3
+tap HOME
+tap LFO
+turn K1 5
+expect figure 7
+turn K2 6
+expect ink 6
+expect bpm 87
+expect seed 0
+shot torus.png
+tap SAVE
+reboot
+wait 650
+tap PLAY
+tap GLO
+tap OCT+
+tap HOME
+expect ink 6
+expect figure 7
+tap ENV
+turn K1 3
+expect vrel 35
+tap HOME
+tap ARP
+expect queuedhats 1
+shot arm.png
+tap ARP
+expect queuedhats 0
+tap ARP
+tap PLAY
+wait 150
+expect hats 2
+expect mask 4
+shot hats.png
+tap ARP
+expect queuedhats 2
+shot back.png
+wait 2800
+expect hats 0
+tap ARP
+shot next.png
+tap ARP
+expect queuedhats 0
+tap ARP
+wait 2800
+expect hats 2
+expect mask 4
+wait 5600
+expect hats 0
+tap LFO
+turn K1 -8
+turn K2 3
+expect figure 18
+expect ink 1
+expect bpm 87
+expect seed 0
+shot amber.png
+tap HOME
+tap PLAY

@@ -1,0 +1,18 @@
+wait 650
+master 4096
+turn K3 2
+tap LFO
+wav continuity.wav
+tap PLAY
+wait 4500
+turn K2 1
+wait 2200
+turn K1 5
+wait 3200
+tap HOME
+wait 9000
+tap ENV
+wait 2300
+tap HOME
+wait 3200
+wavstop

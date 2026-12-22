@@ -1,0 +1,118 @@
+wait 650
+tap PLAY
+turn PRESET 1
+tap SEL
+master 4096
+expect style 23
+expect store_writes 0
+tap SEL
+turn PRESET 1
+tap SEL
+expect style 24
+turn SELECT 1
+expect kitid 1
+turn K2 19
+turn ALGO 7
+turn K3 2
+tap FX
+expect page 2
+turn K1 -22
+expect lowpass 78
+shot filter.png
+tap ENV
+expect page 3
+turn K2 -14
+expect level 86
+shot shape.png
+tap HOME
+tap GLO
+turn K1 2
+turn K2 1
+turn K3 6
+turn K4 1
+expect slot 2
+expect kitid 1
+expect root 6
+expect snare 1
+shot slots.png
+tap SAVE
+expect store_writes 1
+reboot
+wait 650
+tap PLAY
+tap GLO
+tap OCT+
+tap HOME
+expect slot 2
+expect kitid 1
+expect level 86
+expect lowpass 78
+expect root 6
+expect snare 1
+expect energy 57
+expect seed 19
+expect flow 2
+expect style 24
+expect ink 1
+shot startup.png
+tap PLAY
+tap SAVE
+expect store_writes 1
+tap SEQ
+expect page 1
+wait 3800
+shot grid.png
+tap REC
+wait 3500
+expect held 2
+shot held.png
+tap REC
+expect held 0
+tap ARP
+wait 3400
+expect hats 2
+tap HOME
+tap LFO
+tap EDIT
+expect monitor 1
+wait 1350
+expect iris 1
+tap EDIT
+expect monitor 0
+tap LFO
+tap PLAY
+tap GLO
+turn K1 -2
+turn K3 2
+tap SAVE
+expect store_writes 2
+reboot
+wait 650
+tap PLAY
+tap GLO
+tap OCT+
+tap HOME
+expect slot 0
+expect root 8
+tap GLO
+turn K1 2
+tap OCT+
+expect root 6
+tap HOME
+tap SEQ
+expect live 0
+key 0 down
+wait 100
+key 0 up
+expect cells 1
+tap SAVE
+expect store_writes 3
+reboot
+wait 650
+tap PLAY
+tap GLO
+tap OCT+
+expect live 0
+expect cells 1
+expect slot 2
+expect kitid 1

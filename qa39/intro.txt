@@ -1,0 +1,36 @@
+splashshot first.png
+wait 500
+expect forest 1
+expect playing 1
+shot opening.png
+wait 2600
+expect forest 0
+shot home.png
+wait 12500
+expect forest 0
+shot after.png
+expect playing 1
+expect store_writes 0
+reboot
+wait 350
+turn K1 1
+expect forest 0
+expect bpm 83
+wait 5100
+expect forest 0
+reboot
+wait 400
+tap ENV
+expect page 3
+expect forest 0
+tap HOME
+wait 6000
+expect forest 0
+reboot
+wait 500
+key 0 down
+expect forest 0
+key 0 up
+wait 6000
+expect forest 0
+expect playing 1

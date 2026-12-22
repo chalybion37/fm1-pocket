@@ -1,0 +1,25 @@
+flash_load r39/previous.bin
+reboot
+wait 700
+expect style 22
+expect kitid 0
+expect playing 1
+expect store_writes 0
+tap PLAY
+tap GLO
+tap OCT+
+expect style 25
+expect kitid 4
+expect bpm 99
+tap HOME
+tap SAVE
+expect store_writes 1
+reboot
+wait 700
+expect style 22
+tap PLAY
+tap GLO
+tap OCT+
+expect style 25
+expect bpm 99
+expect kitid 4
