@@ -1,0 +1,12 @@
+name = "pocket39"
+id_prefix = "FM-1_8247"
+usb_product = "FM-1 Drum Rack"
+licence = "MPL-2.0"
+ble = false
+wifi = false
+cpu2 = false
+usb_audio_in = true
+usb_audio_out = false
+usb_serial = true
+companion = false
+headphones = true
