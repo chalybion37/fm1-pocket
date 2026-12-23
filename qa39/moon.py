@@ -6,7 +6,7 @@ def run(t):
  subprocess.run(['pocket39/build/host/pocket39_host',str(p),str(out)],check=True)
 # US Naval Observatory, Dec 2026 primary phases rounded to nearest UTC hour.
 for d,h,lit in [(1,6,50),(9,1,0),(17,6,50),(24,1,100),(30,19,50)]:
- run(['tap GLO','tap GLO',f'turn K3 {d-14}',f'turn K4 {h-12}',f'expect date 202612{d:02d}',f'expect utc {h}',f'shot moon{d}.png',f'expect lit {lit}',f'expect chaos {lit}','tap HOME',f'shot home{d}.png'])
+ run(['tap GLO','tap GLO',f'turn K3 {d-22}',f'turn K4 {h-12}',f'expect date 202612{d:02d}',f'expect utc {h}',f'shot moon{d}.png',f'expect lit {lit}',f'expect chaos {lit}','tap HOME',f'shot home{d}.png'])
 run(['tap GLO','tap GLO','turn K1 2','turn K2 -10','turn K3 17','expect date 20280229','turn K1 1','expect date 20290228','turn K4 11','tap SAVE','expect store_writes 1','reboot','wait 650','expect date 20290228','expect utc 23','expect store_writes 1','wait 3600100','expect date 20290301','expect utc 0','expect store_writes 1'])
 run(['tap GLO','tap GLO','turn K3 17','turn K4 11','wait 3600100','expect date 20270101','expect utc 0'])
 # Compile the actual integer implementation, including the device sine table.

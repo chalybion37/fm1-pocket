@@ -1,0 +1,80 @@
+wait 650
+master 4096
+turn K4 5
+expect density 55
+expect reply 1
+shot home41.png
+turn K2 7
+expect seed 7
+expect appliedseed 0
+shot pending41.png
+wait 2500
+expect appliedseed 7
+key 0 down
+key 1 down
+wait 30
+expect heldfx 2049
+tap SEQ
+expect page 1
+expect pads 1
+expect heldfx 1
+expect calls 0
+key 0 up
+key 1 up
+turn K4 1
+expect reply 2
+key 0 down
+wait 60
+key 0 up
+key 18 down
+wait 60
+key 18 up
+expect calls 5
+expect queuedhats 0
+expect phrase 1
+shot jam41.png
+wait 2640
+expect answers 5
+expect phrase 2
+shot answer41.png
+key 0 down
+wait 50
+tap SEQ
+expect pads 0
+expect heldfx 0
+key 0 up
+key 0 down
+wait 30
+expect heldfx 2048
+key 0 up
+turn K3 5
+expect flow 5
+turn K2 1
+expect seed 7
+wait 3100
+expect part 85
+shot hold41.png
+turn K3 1
+expect pads 1
+expect flow 6
+turn K4 -2
+expect reply 0
+key 0 down
+wait 60
+key 0 up
+expect heldfx 0
+turn K3 -6
+expect pads 0
+tap OCT-
+tap SEQ
+tap HOME
+expect pads 1
+tap OCT+
+tap PLAY
+tap SEQ
+expect live 0
+key 0 down
+wait 60
+key 0 up
+expect cells 1
+expect store_writes 0

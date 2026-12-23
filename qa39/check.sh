@@ -5,6 +5,9 @@ python tools/build.py pocket39 --host >h39 2>&1
 pocket39/build/host/pocket39_host qa39/intro.txt r39 >intro39 2>&1
 pocket39/build/host/pocket39_host qa39/stage.txt r39 >sim39 2>&1
 pocket39/build/host/pocket39_host qa39/panel.txt r39 >panel39 2>&1
+pocket39/build/host/pocket39_host qa39/jam.txt r39 >jam41 2>&1
+python qa39/layouts.py >layouts42 2>&1
+python qa39/jam.py >jam_audio41 2>&1
 python qa39/moon.py >moon39 2>&1
 python qa39/link.py >link39 2>&1
 python qa39/clock.py >clock39 2>&1
