@@ -6,9 +6,9 @@ static void stage_draw(unsigned full){
     if(full){
         cv_begin(240,40,BAR_COLOR);
         stamp34(8,7,page==SHAPE?0:page==FILTER?1:2);
-        cv_text(39,4,&FONT_B,page==GRID?"LIVE RACK":mix?"MIXER":page==FILTER?(subpage31?"DYNAMICS":"MASTER FX"):(subpage31?"ENVELOPE":"DRUM ENV"),TEXT);
-        cv_text(139,6,&FONT_XS,mix?(plugged36==1?audition[listen36]:"SPEAKER"):page==SHAPE?track_names[voice]:style_labels[get_word(&selected)],TEXT);
-        cv_text(39,22,&FONT_XS,mix?"3/3   PRESET TEST   HOME EXIT":page==SHAPE?(subpage31?"2/2   ENV MIX     HOME EXIT":"1/2   ENV ADSR    HOME EXIT"):page==FILTER?(subpage31?"2/3    FX MIXER    HOME EXIT":"1/3    FX ROOM    HOME EXIT"):r==2?"REC LOOP   REC RELEASE":r?"CAPTURING BAR":"REC LOOP BAR    HOME EXIT",DIM);
+        cv_text(39,4,&FONT_B,page==GRID?"JAM":mix?"MIXER":page==FILTER?(subpage31?"DYNAMICS":"MASTER FX"):(subpage31?"ENVELOPE":"DRUM ENV"),TEXT);
+        cv_text(page==GRID?111:139,6,&FONT_XS,page==GRID?kits31[kit31]:mix?(plugged36==1?audition[listen36]:"SPEAKER"):page==SHAPE?track_names[voice]:style_labels[get_word(&selected)],TEXT);
+        cv_text(39,22,&FONT_XS,mix?"3/3   PRESET TEST   HOME EXIT":page==SHAPE?(subpage31?"2/2   ENV MIX     HOME EXIT":"1/2   ENV ADSR    HOME EXIT"):page==FILTER?(subpage31?"2/3    FX MIXER    HOME EXIT":"1/3    FX ROOM    HOME EXIT"):r==2?"REC LOOP   REC RELEASE":r?"CAPTURING BAR":"1-8 HIT   9-16 SOFT",DIM);
         cv_blit(0,0);
     }
     if(page==GRID){
@@ -44,9 +44,18 @@ static void stage_draw(unsigned full){
     }
     if(full){
         cv_begin(240,40,BAR_COLOR);
+        if(page==GRID){
+            unsigned state=get_word(&phrase41);
+            cv_text(8,5,&FONT_XS,"K4 REPLY",DIM);
+            cv_text(75,5,&FONT_XS,reply_mode?labels[reply_mode]:"OFF",TEXT);
+            cv_text(143,5,&FONT_XS,!playing?"STOPPED":r==2?"REC LOOP":!reply_mode?"PLAY FREE":state==1?"CALL IN":state==2?"REPLYING":"LISTENING",TEXT);
+            cv_text(8,21,&FONT_XS,flow_name[flow_mode],TEXT);
+            cv_text(76,21,&FONT_XS,"SEQ / HOME   EXIT",DIM);
+        }else{
         cv_text(8,5,&FONT_XS,playing?"PLAYING":"STOPPED",TEXT);
         cv_text(82,5,&FONT_XS,*status?status:"HOME RETURN",DIM);
-        cv_text(8,21,&FONT_XS,page==GRID?"WHITE 1-8 DRUMS    ARP HATS":"SEL RESET    SAVE STOPPED",DIM);
+        cv_text(8,21,&FONT_XS,"SEL RESET    SAVE STOPPED",DIM);
+        }
         cv_blit(0,200);
     }
 }
@@ -68,7 +77,7 @@ static void calendar35(void){
         cv_text(30+60*i-text_w(&FONT_B,val[i])/2,18,&FONT_B,val[i],TEXT);
     }
     cv_blit(0,120);
-    cv_begin(240,40,BG);cv_text(10,6,&FONT_XS,moonLink39?"MOON CHAOS":"MANUAL CHAOS",DIM);
+    cv_begin(240,40,BG);cv_text(10,6,&FONT_XS,moonLink39?"CHAOS LOCK":"CHAOS FREE",DIM);
     char c39[5]="   %";monitor_number(c39,opts[CHAOS]);cv_text(100,6,&FONT_XS,c39,TEXT);
     cv_text(148,6,&FONT_XS,"USB TIME IN",DIM);
     cv_text(10,22,&FONT_XS,"HOME APPLY    GLO SLOTS",DIM);cv_blit(0,160);

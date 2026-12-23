@@ -138,7 +138,7 @@ static void iris_reset(void){
 }
 static void boot36(void){
     set_word(&armed39,0);set_word(&clock39,0);part39=0;
-    drums40=blocked40=0;set_word(&keys31,0);
+    homeLayout42=FX42;blocked40=0;set_word(&keys31,0);
     moonLink39=1;followMoon39();
     accept_style(22);follow_style();song.bpm=bank[22].bpm;
     plugged36=plat_headphones();spread36=0;gain36=256;fadeIn36=0;
@@ -187,10 +187,12 @@ static void fire_step(unsigned p, unsigned step)
         if(get_word(&record_mode)==1&&cycle)set_word(&record_mode,2);
         unsigned change=take_word(&pending_style);
         if(change){set_word(&record_mode,0);accept_style(change-1);
-            memset(&dialog,0,sizeof dialog);
+            memset(&dialog,0,sizeof dialog);set_word(&phrase41,0);
             style_origin=cycle;hats_left=0;}
         depth=motion;
-        key_seed=variation;
+        unsigned requested=variation;
+        if(key_seed!=requested)valid31=0;
+        key_seed=requested;set_word(&applied41,key_seed);
         if(take_word(&reset_plan)){style_origin=cycle;hats_left=0;set_word(&record_mode,0);}
         unsigned rel=cycle-style_origin;
         if(drop_mode&&!plan31(get_word(&selected),rel,key_seed)){
@@ -292,7 +294,12 @@ void app_render(int32_t *lr, uint32_t frames, uint32_t master_q12)
             period31=(next_step&1)?STEP_CLOCK-swing31:STEP_CLOCK+swing31;
             if (next_step >= length)
                 next_step = 0;
-            if(!(next_step%16)){if(reply_mode)respond(&dialog,reply_mode);else memset(&dialog,0,sizeof dialog);}
+            if(!(next_step%16)){
+                if(reply_mode)respond(&dialog,reply_mode);else memset(&dialog,0,sizeof dialog);
+                unsigned answer=0;
+                for(unsigned s=0;s<16;s++)answer|=dialog.out[s];
+                set_word(&phrase41,answer?2:0);
+            }
             fire_step(p, next_step);
             if(!playing){memset(lr+2*i,0,(frames-i)*2*sizeof *lr);return;}
             speed=(unsigned)song.bpm*4u;
@@ -303,11 +310,16 @@ void app_render(int32_t *lr, uint32_t frames, uint32_t master_q12)
         }
         if(!i){
             unsigned hits=take_word(&taps);
-            if(reply_mode)dialog.in[live_step%16]|=(uint8_t)hits;
+            unsigned soft=(hits>>8)&~hits;hits=(hits|soft)&255u;
+            if(reply_mode&&hits){
+                dialog.in[live_step%16]|=(uint8_t)hits;
+                set_word(&phrase41,1);
+            }
             for(unsigned lane=0;lane<8;lane++)
                 if(hits&(1u<<lane)){
-                    trigger(lane,128);mask31|=1u<<lane;
-                    if(get_word(&record_mode)!=2)recorded[cur_column][lane]=128;
+                    unsigned velocity=(soft&(1u<<lane))?68:128;
+                    trigger(lane,velocity);mask31|=1u<<lane;
+                    if(get_word(&record_mode)!=2)recorded[cur_column][lane]=velocity;
                     set_word(&columns[cur_column],mask31);
                 }
         }
@@ -464,14 +476,12 @@ static void input(void)
     for (int i = 0; i < NE; ++i)
         turn[i] = plat_enc(i);
     static const uint8_t black[]=PLAT_BLACK_KEYS;
+    unsigned priorCount=drumKeys42(layout42());uint32_t priorKeys=last_keys;
     blocked40&=keys;
     if(live_page&&!project_page&&page==MAIN&&!get_word(&iris_enabled)&&
        (pressed&((1u<<B_OCTDN)|(1u<<B_OCTUP)))){
-        unsigned pads=!!(pressed&(1u<<B_OCTDN));
-        if(pads!=drums40){
-            for(int j=0;j<16;j++)blocked40|=(keys&last_keys)&(1u<<white[j]);
-            drums40=pads;
-        }
+        int delta=!!(pressed&(1u<<B_OCTUP))-!!(pressed&(1u<<B_OCTDN));
+        if(flow_mode!=6)homeLayout42=((int)homeLayout42+LAYOUTS42+delta)%LAYOUTS42;
     }
     last_buttons = buttons;
     last_keys = keys;
@@ -498,7 +508,8 @@ static void input(void)
             }
         }
         if(pressed&(1u<<B_ARP)){
-            page=MAIN;browsing=0;follow_style();set_word(&iris_enabled,0);
+            if(page!=GRID)page=MAIN;
+            browsing=0;follow_style();set_word(&iris_enabled,0);
             toggle_hats33();
         }
     }
@@ -524,6 +535,7 @@ static void input(void)
     if (pressed & (1u << B_PLAY)) {
         browsing=0;follow_style();
         if (playing) {
+            if(page==GRID)page=MAIN;
             app_panic();
         } else {
             set_word(&taps,0);
@@ -538,7 +550,7 @@ static void input(void)
         else if(!live_page){flow_mode=saved_flow;reply_mode=saved_reply;energy_control=saved_energy;live_page=1;drop_mode=engine_id(get_word(&selected));}
     }
     if((pressed&(1u<<B_SEQ))&&live_page){
-        if(playing)page=page==GRID?MAIN:GRID;
+        if(playing){page=page==GRID?MAIN:GRID;browsing=0;follow_style();}
         else{page=MAIN;saved_flow=flow_mode;saved_reply=reply_mode;saved_energy=energy_control;live_page=0;drop_mode=0;reply_mode=0;flow_mode=0;energy_control=50;browsing=0;}
     }
     if (pressed & (1u << B_GLO)) {
@@ -552,7 +564,7 @@ static void input(void)
             month35=clamp(month35+turn[EN_K2],1,12);
             day35=clamp(day35+turn[EN_K3],1,days35(year35,month35));
             hour35=clamp(hour35+turn[EN_K4],0,23);
-            epoch35=plat_ms();lunar35();redraw=1;status="";
+            epoch35=plat_ms();lunar35();moonLink39=1;followMoon39();redraw=1;status="";
         }
     }else if (project_page) {
         if(turn[EN_K2]){
@@ -577,7 +589,7 @@ static void input(void)
                 int delta=turn[knobs31[k]];turn[knobs31[k]]=0;
                 unsigned index=editor31*4+k;
                 if(delta){
-                    if(index==CHAOS)moonLink39=0;
+                    if(index==CHAOS&&moonLink39){status="LOCKED   PRESET- TO EDIT";redraw=1;continue;}
                     opts[index]=clamp(opts[index]+delta,0,limits[index]);redraw=1;status="";
                     if(index==FORM||index==PATH||index==PACE||index==MINS)set_word(&reset_plan,1);
                 }
@@ -618,6 +630,8 @@ static void input(void)
             }
             turn[EN_PRESET]=0;
         }
+        /* Show style browsing on Home so SEL never confirms a hidden choice. */
+        if(page==GRID&&(turn[EN_PRESET]||(pressed&(1u<<B_SEL))))page=MAIN;
         live_controls(turn,pressed,note_down);
     } else {
         if(!(buttons & (1u<<B_SEQ))) track = (uint8_t)clamp(track + turn[EN_K1], 0, TRACKS - 1);
@@ -664,7 +678,12 @@ static void input(void)
     unsigned held=0,lit40=keys&~blocked40;
     if(live_page&&!project_page&&playing){
         for(unsigned j=0;j<11;j++)if(lit40&(1u<<black[j]))held|=1u<<j;
-        if(!drums40)for(unsigned j=0;j<16;j++)if(lit40&(1u<<white[j]))held|=1u<<(11+j);
+        /* A key crossing from drum to FX must be released before it can
+         * trigger. FX that stay mapped (including black keys) keep sounding. */
+        unsigned count=drumKeys42(layout42());
+        for(unsigned j=count;j<priorCount;j++)blocked40|=(keys&priorKeys)&(1u<<white[j]);
+        lit40=keys&~blocked40;
+        for(unsigned j=count;j<16;j++)if(lit40&(1u<<white[j]))held|=1u<<(11+j);
     }
     if(held!=get_word(&keys31)){set_word(&keys31,held);redraw=1;}
     uint32_t leds = 0;
@@ -710,6 +729,8 @@ void app_frame(void)
         static unsigned shown_bar;
         unsigned now_bar=get_word(&public_bar);
         if(page){
+            static unsigned lastPhrase;
+            if(page==GRID&&lastPhrase!=get_word(&phrase41)){lastPhrase=get_word(&phrase41);redraw=1;}
             if(page==ARRANGE){if(redraw||shown_bar!=now_bar)arrangement31();}
             else if(redraw||shown_bar!=now_bar||(page==GRID&&drawn_step!=step))stage_draw(redraw||shown_bar!=now_bar);
             shown_bar=now_bar;drawn_step=step;redraw=0;return;
@@ -765,7 +786,11 @@ int app_expect(const char *name, int *value)
         *value=0;
         for(unsigned i=0;i<16;i++)*value|=name[0]=='c'?dialog.in[i]:dialog.out[i];
     }
-    else if(!strcmp(name,"pads"))*value=drums40;
+    else if(!strcmp(name,"layout"))*value=layout42();
+    else if(!strcmp(name,"pads"))*value=pads41();
+    else if(!strcmp(name,"density"))*value=opts[DENS];
+    else if(!strcmp(name,"appliedseed"))*value=get_word(&applied41);
+    else if(!strcmp(name,"phrase"))*value=get_word(&phrase41);
     else if(!strcmp(name,"heldfx"))*value=get_word(&keys31);
     else if(!strcmp(name,"release"))*value=env31[0][5];
     else if(!strcmp(name,"room"))*value=fx31[6];

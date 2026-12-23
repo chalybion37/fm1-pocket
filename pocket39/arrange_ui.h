@@ -12,7 +12,7 @@ static const char *option31(unsigned k,char b[4]){
 }
 static void arrangement31(void){
     static const char *const titles[]={"1 SONG","2 GENERATE","3 FLOW","4 GROOVE"};
-    static const char *const labels31[]={"1 FORM","2 PATH","3 VARIANT","4 MANUAL","1 FAMILIARITY","2 EVOLUTION","3 SURPRISE","4 FILLS","1 LOOP BARS","2 DJ MIN","3 SPACE","4 ARP BARS","1 DENSITY","2 CHAOS","3 SWING","4 BREATH"};
+    static const char *const labels31[]={"1 FORM","2 PATH","3 VARIANT","4 HOLD PART","1 FAMILIARITY","2 EVOLUTION","3 SURPRISE","4 FILLS","1 LOOP BARS","2 DJ MIN","3 SPACE","4 ARP BARS","1 DENSITY","2 CHAOS","3 SWING","4 BREATH"};
     cv_begin(240,38,BAR_COLOR);
     stamp34(8,7,3);
     cv_text(39,4,&FONT_B,titles[editor31],TEXT);
@@ -24,11 +24,11 @@ static void arrangement31(void){
         char b[4]="   ";unsigned k=editor31*4+i;
         cv_begin(240,39,BG);cv_text(8,11,&FONT_XS,labels31[k],DIM);
         cv_text(110,10,&FONT_B,option31(k,b),TEXT);
-        if(k==CHAOS)cv_text(165,12,&FONT_XS,moonLink39?"MOON":"MANUAL",TEXT);
+        if(k==CHAOS)cv_text(165,12,&FONT_XS,moonLink39?"MOON LOCK":"MANUAL",TEXT);
         slider34(8,32,224,opts[k]*100/limits[k]);
         cv_blit(0,38+i*39);
     }
     cv_begin(240,24,BAR_COLOR);
     cv_text(8,6,&FONT_XS,*status?status:playing?title31:"OCT -/+ PAGE   HOME EXIT",TEXT);cv_blit(0,194);
-    cv_begin(240,22,BAR_COLOR);cv_text(8,4,&FONT_XS,editor31==3?"PRESET + MOON   K2 MANUAL":"EDIT NEXT    SEL RESTART",DIM);cv_blit(0,218);
+    cv_begin(240,22,BAR_COLOR);cv_text(8,4,&FONT_XS,editor31==3?(moonLink39?"PRESET- UNLOCK CHAOS":"K2 CHAOS   PRESET+ MOON LOCK"):"EDIT NEXT    SEL RESTART",DIM);cv_blit(0,218);
 }

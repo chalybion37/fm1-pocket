@@ -7,6 +7,15 @@ static const uint8_t order[]={0,25,8,9,10,11,17,18,12,13,14,15,16,1,3,4,5,2,6,19
 static const char *const family_name[]={"HIP-HOP","TRAP / DRILL","BREAKS","DUB / DROPS","ORGANIC","ROCK / POLY"};
 
 static unsigned family, cursor;
+/* Jam and Reply borrow the full keyboard without changing the Home choice. */
+static unsigned layout42(void){
+    return (page==GRID||flow_mode==6)?DRUMS42:homeLayout42;
+}
+static int pads41(void){return layout42()!=FX42;}
+static unsigned drumKeys42(unsigned layout){return layout*8;}
+static const char *const layoutNames42[]={"27 FX","HYBRID","DRUMS"};
+static PocketWord applied41,phrase41;
+
 
 static unsigned style_origin;
 static unsigned engine_id(unsigned i){
@@ -63,20 +72,29 @@ static void live_controls(int32_t *turn,uint32_t pressed,uint32_t note_down){
         browsing=0;
     }
     if(turn[EN_K1])song.bpm=clamp(song.bpm+turn[EN_K1],55,190);
-    if(turn[EN_K2])variation=clamp(variation+turn[EN_K2],0,99);
+    if(turn[EN_K2]){
+        if(flow_mode==5)opts[MAN]=clamp(opts[MAN]+turn[EN_K2],0,limits[MAN]);
+        else variation=clamp(variation+turn[EN_K2],0,99);
+    }
     if(turn[EN_K3]){flow_mode=clamp(flow_mode+turn[EN_K3],0,6);set_word(&reset_plan,1);}
-    if(turn[EN_K4])reply_mode=clamp(reply_mode+turn[EN_K4],0,4);
+    if(turn[EN_K4]){
+        if(pads41())reply_mode=clamp(reply_mode+turn[EN_K4],0,4);
+        else opts[DENS]=clamp(opts[DENS]+turn[EN_K4],0,100);
+    }
     if(turn[EN_ALGO])energy_control=clamp(energy_control+turn[EN_ALGO],0,100);
-    if(playing&&drums40){
+    if(playing&&pads41()){
         unsigned hits=0;
         for(unsigned j=0;j<8;j++)if(note_down&(1u<<white[j]))hits|=1u<<j;
+        if(layout42()==DRUMS42){
+            for(unsigned j=0;j<8;j++)if(note_down&(1u<<white[8+j]))hits|=1u<<(8+j);
+        }
         if(hits)add_hits(&taps,hits);
-        if(note_down&(1u<<white[10]))toggle_hats33();
+
     }
     for(int i=0;i<NE;i++)if(turn[i]){redraw=1;status="";}
     if(turn[EN_SELECT])status=kits31[kit31];
     if(turn[EN_ALGO])status="ALGO   ENERGY";
-    if(turn[EN_K2])status="SEED   RHYTHM VARIATION";
+
 }
 static void live_strip(void){
     cv_begin(240,26,BG);
@@ -119,8 +137,9 @@ static void live_draw(void){
     }
     cv_blit(0,106);
     cv_begin(240,40,BG);
-    static const char *const names[]={"1 BPM","2 SEED","3 FLOW","4 REPLY"};
-    const char *values[]={song.bpm<100?tempo+1:tempo,v,flow_name[flow_mode],reply_mode?labels[reply_mode]:"OFF"};
+    const char *names[]={"1 BPM",flow_mode==5?"2 PART":"2 SEED","3 FLOW",pads41()?"4 REPLY":"4 DENS"};
+    char den[4]="100";unsigned d=opts[DENS];number2(den+1,d%100);
+    const char *values[]={song.bpm<100?tempo+1:tempo,flow_mode==5?manual31[opts[MAN]]:v,flow_name[flow_mode],pads41()?(reply_mode?labels[reply_mode]:"OFF"):(d==100?den:den+1+(d<10))};
     for(int i=0;i<4;i++){
         int x=31+59*i;
         cv_text(x-text_w(&FONT_XS,names[i])/2,5,&FONT_XS,names[i],DIM);
@@ -145,19 +164,23 @@ static void live_draw(void){
         soft34(6,11,228,18,TEXT);
         cv_text(12,14,&FONT_XS,browsing?"PRESS SEL TO LOAD   HOME CANCEL":"QUEUED   BPM STAYS   HOME CANCEL",BG);
     }
-    else cv_text(8,14,&FONT_XS,*status?status:!kit_ready?"NO KIT":playing?(drums40?"DRUMS 1-8    OCT+ FOR FX":"27 FX    OCT- FOR DRUMS"):"PLAY START    SEQ MANUAL",DIM);
+    else cv_text(8,14,&FONT_XS,*status?status:!kit_ready?"NO KIT":playing?(flow_mode==5?"K2 HOLD PART    SEQ JAM":get_word(&applied41)!=variation?"NEW SEED NEXT BAR":flow_mode==6?"PLAY 1-8   9-16 SOFT   REPLY":
+        homeLayout42==DRUMS42?"1-8 HIT    9-16 SOFT    OCT+ FX":
+        homeLayout42==HYBRID42?"1-8 HIT    9-16 FX    OCT- FX":"OCT- DRUMS    OCT+ HYBRID"):"PLAY START    SEQ MANUAL",DIM);
     cv_blit(0,172);
     cv_begin(240,38,BAR_COLOR);
     if(monitor_on){cv_blit(0,202);return;}
     cv_text(10,3,&FONT_XS,playing?"PLAY":"STOP",TEXT);
     cv_text(58,3,&FONT_XS,"BAR",DIM);cv_text(84,3,&FONT_XS,count,TEXT);
     cv_text(124,3,&FONT_XS,overloads?"PEAK":root31?notes31[root31]:"FREE",DIM);
-    cv_text(183,3,&FONT_XS,"PKT 040",DIM);
+    cv_text(183,3,&FONT_XS,"PKT 043",DIM);
     if(playing){
         char b[5]="0000";unsigned n=get_word(&section31)>>16;
         for(int j=3;j>=0;j--){b[j]='0'+n%10;n/=10;}
-        cv_text(10,20,&FONT_XS,flow_mode==2?"DJ ARC":flow_mode==1?"LOOP":flow_mode==5?"MANUAL":flow_mode==6?"CALL":forms31[form31(id)],TEXT);
-        cv_text(124,20,&FONT_XS,"BAR",DIM);cv_text(153,20,&FONT_XS,b,TEXT);
+        cv_text(10,20,&FONT_XS,flow_mode==2?"DJ ARC":flow_mode==1?"LOOP":flow_mode==5?"HOLD":flow_mode==6?"CALL":forms31[form31(id)],TEXT);
+        cv_text(102,20,&FONT_XS,"BAR",DIM);cv_text(130,20,&FONT_XS,b,TEXT);
     }else cv_text(10,20,&FONT_XS,"SELECT KIT    PRESET STYLE",TEXT);
+    const char *layout=layoutNames42[layout42()];
+    cv_text(230-text_w(&FONT_XS,layout),20,&FONT_XS,layout,TEXT);
     cv_blit(0,202);
 }

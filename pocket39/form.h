@@ -8,7 +8,7 @@ static unsigned moonLink39;
 static void followMoon39(void){
     if(moonLink39)opts[CHAOS]=(uint8_t)pct35;
 }
-static const char *const flow_name[]={"AUTO","LOOP","DJ SET","SONG","INFINITE","MANUAL","REPLY"};
+static const char *const flow_name[]={"AUTO","LOOP","DJ SET","SONG","INFINITE","HOLD","REPLY"};
 static const char *const forms31[]={"BY STYLE","GENERATE 32","CLASSIC 16","DANCE 128","HIP HOP 72","US DROP 24","ORGANIC 16","RIDDIM 16"};
 static const char *const paths31[3][13]={
  {"ROTATE","SLOW REVEAL","HOOK FIRST","TRADE PHRASES","FAKEOUT","BEAT SWITCH","REPRISE","BACK PORCH","SLOW BURN","CUTAWAY","AFTER HOURS","TIDE","TURNAROUND"},

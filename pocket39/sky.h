@@ -38,7 +38,7 @@ static void skySet35(int d,int hr){
     day35=d+1;hour35=hr;epoch35=plat_ms();lunar35();
 }
 static void skyDefault35(void){
-    year35=2026;month35=12;day35=14;hour35=12;epoch35=plat_ms();lunar35();
+    year35=2026;month35=12;day35=22;hour35=12;epoch35=plat_ms();lunar35();
 }
 static int advance35(uint32_t now){
     unsigned hours=(now-epoch35)/3600000u;

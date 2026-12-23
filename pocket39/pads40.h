@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 /* One atomic panel snapshot. Bits 0..10 are the original black keys.
  * Bits 11..26 are the white performance row in physical order. */
-static unsigned drums40,blocked40;
+enum { FX42, HYBRID42, DRUMS42, LAYOUTS42 };
+static unsigned homeLayout42,blocked40;
 static const char *const padName40[]={
     "MUFFLE","THIN","DRIVE","DUB","WASH","CHOP","REPEAT","CUT","REVERSE","TAPE STOP","ROLL",
     "LOOP 8","LOOP 16T","LOOP 32","LOOP 64",

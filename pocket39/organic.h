@@ -9,11 +9,13 @@ static inline void organic_step(unsigned bar,unsigned s,unsigned seed,unsigned m
  if(!s)v[0]=125;
  if(s==4)v[3]=quiet?76:108;
  if(s==12)v[3]=quiet?83:118;
- if(s==2)v[2]=84;
- if(s==10)v[2]=73;
+ /* Keep seed zero and the backbeat intact. Alternate understated hat
+  * accents even when the arrangement is pinned to a quiet section. */
+ if(s==2)v[2]=seed&1?56:84;
+ if(s==10)v[2]=seed&1?99:73;
  if(quiet){if(s==(p%2?14:6))v[5]=68;return;}
  if(s==(m?7:6))v[0]=100;
- if(s==(m?11:9))v[0]=109;
+ if(s==((seed&2)?(m?10:11):(m?11:9)))v[0]=109;
  if(s==6)v[2]=65;
  if(s==14)v[2]=85;
  if(m){

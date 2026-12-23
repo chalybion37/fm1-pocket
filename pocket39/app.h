@@ -2,7 +2,7 @@
 #pragma once
 #include "plat.h"
 
-#define APP_NAME "POCKET 040"
+#define APP_NAME "POCKET 043"
 #define APP_SPLASH_RGB RGB(255,255,255)
 #define APP_SPLASH
 void app_splash(void);

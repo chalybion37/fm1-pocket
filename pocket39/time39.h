@@ -29,5 +29,5 @@ static void timePanel39(void){
     --stamp;
     skySet35(stamp/86400u,(stamp/3600u)%24);
     epoch35-=(stamp%3600u)*1000u;
-    status="USB TIME SET";redraw=1;
+    moonLink39=1;followMoon39();status="USB SET   MOON LOCK";redraw=1;
 }
