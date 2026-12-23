@@ -1,4 +1,4 @@
-# Pocket 0.40
+# Pocket 0.43
 
 A generative drummer for the M-VAVE FM-1 by **chalybion37**.
 
@@ -6,20 +6,29 @@ A generative drummer for the M-VAVE FM-1 by **chalybion37**.
 
 Pocket starts with Canopy at 82 BPM on the Understory kit. Leave it playing and the arrangement moves through quieter passages, builds and returns while staying in the selected style. Hold keys to cut up the beat, then release them to fall back into the arrangement.
 
-[Player guide](Pocket-0.40-Guide.md) · [27-key map](Pocket-0.40-Keymap.png) · [Sound generation](sounds/README.md)
+[Player guide](Pocket-0.43-Guide.md) · [27 FX key map](Pocket-0.40-Keymap.png) · [Sound generation](sounds/README.md)
+
+[Download 0.43](https://github.com/chalybion37/fm1-pocket/releases/tag/v0.43) · [Changes since 0.40](CHANGELOG.md)
+
+![Hybrid keyboard](docs/hybrid42.png) ![Jam](docs/jam41.png)
+
+## Moon lock
+
+From Home, press GLO twice to set the calendar or use [the USB clock helper](Pocket-0.43-Clock.html) locally. Setting the time locks Chaos to lunar illumination. On EDIT page 4, turn PRESET left to unlock or right to relock. A saved date takes priority over the December 22, 2026 fallback. Time does not advance while powered off.
 
 ## First jam
 
 1. Turn MASTER down before powering on. Playback starts automatically and the speaker can pop at startup.
 2. Turn PRESET to browse styles and press SEL to commit. Changes during playback keep your BPM and land on the next bar. Stop first to load the style’s default tempo.
 3. Turn SELECT to change kits. Try holding white key 1 for an eighth-note loop, then let go.
-4. On Home, OCT− switches to drum pads and Reply. OCT+ restores the 27 live effects.
+4. On Home, tap OCT− for drums or OCT+ for Hybrid from the initial FX layout. Keep Flow on AUTO to play over the groove.
+5. Press SEQ during playback to jam on 8 drums and their 8 soft versions. K4 controls Reply. Press SEQ again to go back.
 
 ## Installing on an FM-1
 
-Back up the entire flash including settings before installing. Use **Flash Firmware** in M-Flasher with the Pocket-0.40.fwsc release asset. Keep your bootloader. Saving a Pocket song can overwrite data from other firmware. Keep power and USB connected until verification finishes.
+Back up the entire flash including settings before installing. Use **Flash Firmware** in M-Flasher with the Pocket-0.43-Moon-UNTESTED.fwsc test package. Keep your bootloader. Saving a Pocket song can overwrite data from other firmware. Keep power and USB connected until verification finishes.
 
-The maker reports successful installation from stock V15 and another firmware, switching away again and USB identity FM-1_824700. Look for PKT 040 on Home. This is community firmware. Test your setup before a show.
+The maker tested installation from stock V15 and another firmware and switched away successfully. Check for PKT 043 on Home.
 
 ## Build from source
 
@@ -29,7 +38,7 @@ Use Linux x86-64 with Python, Pillow, NumPy, GCC, Git and Node 24. From this rep
 git clone https://github.com/charlesvestal/fm1-base.git ../pocket-build
 git -C ../pocket-build checkout 146c05cbfff401566e0d139177ea7a2c774a7b0a
 git -C ../pocket-build submodule update --init --recursive
-cp -R pocket39 qa39 Pocket-0.39-Clock.html ../pocket-build/
+cp -R pocket39 qa39 Pocket-0.43-Clock.html ../pocket-build/
 cd ../pocket-build
 test "$(git -C bsp rev-parse HEAD)" = eb01a61b0a0fb0a356aadd34838ae6f215f1654b
 sh tools/setup_toolchain.sh --only jieli,ac79-sdk

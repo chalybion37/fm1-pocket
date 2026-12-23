@@ -1,7 +1,7 @@
 {
   "displayname": "Pocket",
   "author": "chalybion37",
-  "what": "A generative drummer that starts playing when you power on. Pick a style and one of six kits, let the arrangement evolve, then hold any of 27 keys to reshape the beat. Switch to drum pads and play a phrase for Pocket to answer.",
+  "what": "A generative drummer with 26 styles and six original kits. Let the groove evolve, play drums and effects together in Hybrid, or trade phrases with Pocket in Jam. Lock Chaos to the moon or dial it in by hand.",
   "kinds": [
     "drums"
   ],

@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pocket · Moon clock</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#202455,#090c1e 70%);color:#edf7ff;font:16px/1.5 system-ui;display:grid;place-items:center}
+main{margin:18px;width:min(460px,92%);padding:30px;background:#101531;border:1px solid #444a79;border-radius:22px;box-shadow:0 16px 50px #070b1d}
+header{font:bold 14px monospace;letter-spacing:3px;color:#71edff}h1{margin:16px 0 4px;font-size:34px}
+time{color:#d1b6ff;font:bold 19px monospace}p{color:#bfcae5}button,select{width:100%;padding:13px;margin:6px 0;border:0;border-radius:9px;font:bold 16px system-ui;background:#75efff;color:#0a1632}select{background:#202949;color:white}button:disabled{opacity:.4}button:enabled{cursor:pointer}#msg{min-height:48px;margin-bottom:0;color:#8ff5df}svg{float:right;width:84px}
+</style>
+<main><svg viewBox="0 0 42 42" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffedad" d="M25 2h9v3h4v4h2v8h-3v4h-9v-2h4v-4h2V8h-3V5h-6z"/><path fill="#8152ec" d="M2 25h30v4H2z"/><path fill="#baffff" d="M11 26h12v10h2v3H9v-3h2z"/><path fill="#101531" d="M13 29h2v3h-2zm6 0h2v3h-2zm-4 5h4v1h-4z"/><path fill="#00beff" d="M1 27v-6h3v-4h4v-4h5v-2h7v2h5v4h3v4h3v4h2v2h-5v-2H6v2z"/><path fill="#97ffff" d="M4 19h4v-4h4v-3h9v3h-7v3H9v3H4z"/></svg>
+<header>POCKET / 0.43</header><h1>Moon clock</h1><time id="now"></time>
+<p>Connect the FM-1 by USB in normal playing mode. From Home, press <b>GLO twice</b> and leave Moon Calendar open. Sending time locks Chaos to the moon. To unlock it, open EDIT page 4 and turn PRESET left.</p>
+<button id="connect">Find MIDI outputs</button>
+<select id="ports" aria-label="FM-1 MIDI output" disabled><option value="">Choose the FM-1 output</option></select>
+<button id="send" disabled>Send computer time</button>
+<p id="msg" role="status">Open locally in Edge or Chrome and allow MIDI access. No Wi-Fi needed.</p></main>
+<script>
+const el=id=>document.getElementById(id),ports=el('ports'),send=el('send'),connect=el('connect'),msg=el('msg');
+function tick(){el('now').textContent=new Date().toISOString().slice(0,19).replace('T',' ')+' UTC'}
+tick();setInterval(tick,1000);
+let access;
+ports.onchange=()=>send.disabled=!ports.value;
+connect.onclick=async()=>{
+ ports.length=1;ports.disabled=send.disabled=connect.disabled=true;
+ try{
+ access=await navigator.requestMIDIAccess({sysex:false});
+ for(const p of access.outputs.values())if(p.state==='connected')ports.add(new Option(p.name||p.id,p.id));
+ ports.disabled=ports.length===1;
+ msg.textContent=ports.disabled?'No outputs found. Check your USB data cable and try again.':'Select only the FM-1 MIDI output. Close any DAW using it first.';
+ }catch(e){msg.textContent='MIDI unavailable. Use Edge or Chrome and allow MIDI access.'}
+ finally{connect.disabled=false}
+};
+send.onclick=async()=>{
+ const p=access.outputs.get(ports.value);
+ ports.disabled=send.disabled=connect.disabled=true;
+ try{
+ await p.open();
+ const d=new Date(),y=d.getUTCFullYear()-2000;
+ if(y<0||y>99){msg.textContent='Check the computer year. Pocket supports 2000–2099.';return}
+ const a=[80,75,y,d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()];
+ a.push(a.reduce((s,v,i)=>s+v*(i+1),0)&127);
+ const start=performance.now();
+ a.forEach((v,i)=>p.send([191,102+i,v],start+i*18));
+ await new Promise(r=>setTimeout(r,350));
+ msg.textContent='Sent. Check the FM-1 for USB SET   MOON LOCK. Sync again after power-off.';
+ }catch(e){msg.textContent='Could not send. Reconnect the FM-1 and find MIDI outputs again.'}
+ finally{ports.disabled=send.disabled=connect.disabled=false}
+};
+</script></html>
